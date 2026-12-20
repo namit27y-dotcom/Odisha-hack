@@ -78,6 +78,11 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
       throw new Error(body.detail.map((issue: { loc: string[]; msg: string }) =>
         issue.loc.at(-1) + ': ' + issue.msg).join('. '));
     }
+    if (response.status >= 500) {
+      throw new Error(
+        'GridGuard API server is unavailable (HTTP ' + response.status + '). Ensure the FastAPI backend is running on port 8000.',
+      );
+    }
     throw new Error('Request failed (' + response.status + ').');
   }
   return response.json();
